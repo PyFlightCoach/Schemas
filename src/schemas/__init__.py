@@ -11,6 +11,7 @@ from .aresti import NewComparison as NewComparison
 from .aresti import Option as Option
 from .aresti import Sequence as Sequence
 from .aresti import centred as centred
+from .aresti import centre_pair as centre_pair
 from .aresti import figure as figure
 from .aresti import line as line
 from .aresti import loop as loop

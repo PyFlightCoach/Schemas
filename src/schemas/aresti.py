@@ -1,5 +1,7 @@
 from typing import Any, Literal
 
+from pydantic import model_validator
+
 from schemas.maninfo import ManInfo, SequencePosition, sequence_position
 from schemas.positioning import Height
 
@@ -11,15 +13,20 @@ class PE(BaseModel):
     args: list[Any]
     kwargs: dict[str, Any]
     centred: bool = False
+    # One end of the figure's centre pair: the figure is centred at the midpoint of the
+    # middles of the two elements marked with it. A figure has none or exactly two.
+    centre_pair: bool = False
 
     @staticmethod
-    def build(kind: str, args: list, kwargs: dict, centred: bool = False):
-        return PE(kind=kind, args=args, kwargs=kwargs, centred=centred)
+    def build(kind: str, args: list, kwargs: dict, centred: bool = False, centre_pair: bool = False):
+        return PE(kind=kind, args=args, kwargs=kwargs, centred=centred, centre_pair=centre_pair)
 
     def __str__(self):
         pe = f"{self.kind}({','.join(self.args)}, {','.join([f'{k}={v}' for k, v in self.kwargs.items()])})"
         if self.centred:
             pe = f"centred({pe})"
+        if self.centre_pair:
+            pe = f"centre_pair({pe})"
         return pe
 
 
@@ -53,6 +60,11 @@ def tailslide(*args, **kwargs):
 
 def centred(_pe: PE) -> PE:
     return _pe.model_copy(update=dict(centred=True))
+
+
+def centre_pair(_pe: PE) -> PE:
+    """Mark the element as one end of the figure's centre pair (see PE.centre_pair)."""
+    return _pe.model_copy(update=dict(centre_pair=True))
 
 
 class NewComparison(BaseModel):
@@ -102,6 +114,13 @@ class Figure(BaseModel):
     heights: list[HeightPair] | None = None
     # What ``heights`` were derived from; None: unknown, and the stored pairs are not used.
     heights_source: HeightsSource | None = None
+
+    @model_validator(mode="after")
+    def _centre_pair_count(self) -> "Figure":
+        count = sum(1 for el in self.elements if isinstance(el, PE) and el.centre_pair)
+        if count not in (0, 2):
+            raise ValueError(f"a figure needs none or exactly two centre_pair elements, not {count}")
+        return self
 
     def at_position(self, position: SequencePosition | None) -> "Figure":
         """A copy of the figure placed at ``position`` in its sequence."""
