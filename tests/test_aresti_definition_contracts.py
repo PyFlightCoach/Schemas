@@ -104,3 +104,35 @@ def test_figure_ndmps_carry_new_comparison_parameters_and_keep_plain_values():
     assert fig.ndmps["top_line"] == aresti.NewComparison(value=40, like="line_length")
     assert aresti.Figure.model_validate_json(fig.model_dump_json()) == fig
     assert fig.model_dump()["ndmps"]["top_line"] == {"value": 40.0, "like": "line_length"}
+
+
+def test_centre_pair_marks_round_trip_and_default_to_unset():
+    primitive = aresti.loop("r")
+    marked = aresti.centre_pair(primitive)
+    assert marked.centre_pair and not primitive.centre_pair
+    assert str(marked) == "centre_pair(loop(r, ))"
+    assert "centre_pair" not in primitive.model_dump()  # existing definitions are unchanged
+    fig = aresti.figure(info(), [marked, aresti.line(), aresti.centre_pair(aresti.loop("r"))])
+    restored = aresti.Figure.model_validate_json(fig.model_dump_json())
+    assert restored == fig
+    assert [el.centre_pair for el in restored.elements] == [True, False, True]
+
+
+def test_figure_has_none_or_two_centre_pair_elements():
+    for count in (1, 3):
+        with pytest.raises(ValidationError, match="none or exactly two centre_pair"):
+            aresti.figure(info(), [aresti.centre_pair(aresti.line())] * count)
+    aresti.figure(info(), [aresti.line()])
+
+
+def test_maninfo_centre_pairs_round_trip_and_legacy_info_has_none():
+    value = ManInfo.build(
+        "N", "n", 3, Position.CENTRE, BoxLocation(), BoxLocation(),
+        centre_pairs=[((2, 0.5), (6, 0.0))],
+    )
+    wire = value.to_dict()
+    assert wire["centre_pairs"] == [((2, 0.5), (6, 0.0))]
+    assert ManInfo.model_validate_json(value.model_dump_json()) == value
+    legacy = info().to_dict()
+    assert "centre_pairs" not in legacy  # a definition without pairs serialises as before
+    assert ManInfo.from_dict(legacy).centre_pairs == []

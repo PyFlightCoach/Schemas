@@ -37,6 +37,10 @@ class ManInfo(BaseModel):
     centred_els: Annotated[
         list[tuple[int, float]], "element ids that should be centered"
     ] = Field(default_factory=list)
+    centre_pairs: Annotated[
+        list[tuple[tuple[int, float], tuple[int, float]]],
+        "pairs of (element id, fraction) whose midpoint should be centered",
+    ] = Field(default_factory=list)
     sequence_position: Annotated[
         SequencePosition | None,
         "first, last or only figure of its sequence; None for an interior figure. "
@@ -66,6 +70,10 @@ class ManInfo(BaseModel):
             list[tuple[int, float]] | None, "element ids that should be centered"
         ] = None,
         sequence_position: SequencePosition | None = None,
+        centre_pairs: Annotated[
+            list[tuple[tuple[int, float], tuple[int, float]]] | None,
+            "pairs of (element id, fraction) whose midpoint should be centered",
+        ] = None,
     ):
         return ManInfo(
             name=name,
@@ -76,5 +84,6 @@ class ManInfo(BaseModel):
             end=end,
             centre_points=centre_points if centre_points is not None else [],
             centred_els=centred_els if centred_els is not None else [],
+            centre_pairs=centre_pairs if centre_pairs is not None else [],
             sequence_position=sequence_position,
         )
