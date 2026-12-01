@@ -136,3 +136,26 @@ def test_maninfo_centre_pairs_round_trip_and_legacy_info_has_none():
     legacy = info().to_dict()
     assert "centre_pairs" not in legacy  # a definition without pairs serialises as before
     assert ManInfo.from_dict(legacy).centre_pairs == []
+
+
+def test_centre_fraction_round_trips_and_defaults_to_the_middle():
+    primitive = aresti.loop("r")
+    assert primitive.centre_fraction == 0.5
+    assert "centre_fraction" not in aresti.centred(primitive).model_dump()  # existing definitions are unchanged
+    marked = aresti.centred(primitive, 0.25)
+    assert (marked.centred, marked.centre_fraction) == (True, 0.25)
+    assert str(marked) == "centred(loop(r, ), 0.25)"
+    paired = aresti.centre_pair(aresti.loop("r"), 1)
+    assert str(paired) == "centre_pair(loop(r, ), 1.0)"
+    fig = aresti.figure(info(), [marked, paired, aresti.centre_pair(aresti.line())])
+    restored = aresti.Figure.model_validate_json(fig.model_dump_json())
+    assert restored == fig
+    assert [el.centre_fraction for el in restored.elements] == [0.25, 1.0, 0.5]
+
+
+def test_centre_fraction_is_between_zero_and_one():
+    for fraction in (-0.1, 1.1):
+        with pytest.raises(ValidationError):
+            aresti.centred(aresti.line(), fraction)
+        with pytest.raises(ValidationError):
+            aresti.PE.model_validate({"kind": "line", "args": [], "kwargs": {}, "centre_fraction": fraction})

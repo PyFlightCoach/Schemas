@@ -1,6 +1,6 @@
 from typing import Any, Literal
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
 from schemas.maninfo import ManInfo, SequencePosition, sequence_position
 from schemas.positioning import Height
@@ -16,17 +16,28 @@ class PE(BaseModel):
     # One end of the figure's centre pair: the figure is centred at the midpoint of the
     # middles of the two elements marked with it. A figure has none or exactly two.
     centre_pair: bool = False
+    # Where along the element the centred or centre_pair mark applies: 0 is its start, 1 its
+    # end, by path length when the element builds several (a rolling loop's pieces). An
+    # element that rotates is located by its roll or track angle at this point.
+    centre_fraction: float = Field(default=0.5, ge=0, le=1)
 
     @staticmethod
-    def build(kind: str, args: list, kwargs: dict, centred: bool = False, centre_pair: bool = False):
-        return PE(kind=kind, args=args, kwargs=kwargs, centred=centred, centre_pair=centre_pair)
+    def build(
+        kind: str, args: list, kwargs: dict, centred: bool = False, centre_pair: bool = False,
+        centre_fraction: float = 0.5,
+    ):
+        return PE(
+            kind=kind, args=args, kwargs=kwargs, centred=centred, centre_pair=centre_pair,
+            centre_fraction=centre_fraction,
+        )
 
     def __str__(self):
         pe = f"{self.kind}({','.join(self.args)}, {','.join([f'{k}={v}' for k, v in self.kwargs.items()])})"
+        fraction = "" if self.centre_fraction == 0.5 else f", {self.centre_fraction}"
         if self.centred:
-            pe = f"centred({pe})"
+            pe = f"centred({pe}{fraction})"
         if self.centre_pair:
-            pe = f"centre_pair({pe})"
+            pe = f"centre_pair({pe}{fraction})"
         return pe
 
 
@@ -58,13 +69,15 @@ def tailslide(*args, **kwargs):
     return PE.build("tailslide", args, kwargs)
 
 
-def centred(_pe: PE) -> PE:
-    return _pe.model_copy(update=dict(centred=True))
+def centred(_pe: PE, fraction: float = 0.5) -> PE:
+    """Mark the element as centred, at fraction along it (see PE.centre_fraction)."""
+    return PE(**(dict(_pe) | dict(centred=True, centre_fraction=fraction)))
 
 
-def centre_pair(_pe: PE) -> PE:
-    """Mark the element as one end of the figure's centre pair (see PE.centre_pair)."""
-    return _pe.model_copy(update=dict(centre_pair=True))
+def centre_pair(_pe: PE, fraction: float = 0.5) -> PE:
+    """Mark the element as one end of the figure's centre pair (see PE.centre_pair), at
+    fraction along it (see PE.centre_fraction)."""
+    return PE(**(dict(_pe) | dict(centre_pair=True, centre_fraction=fraction)))
 
 
 class NewComparison(BaseModel):
