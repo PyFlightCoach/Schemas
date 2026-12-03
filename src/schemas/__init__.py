@@ -60,3 +60,5 @@ from .sinfo import ManDetails as ManDetails
 from .sinfo import ScheduleInfo as ScheduleInfo
 from .utils import EnumStr as EnumStr
 from .utils import validate_json as validate_json
+from .version import fold_versions as fold_versions
+from .version import scoring_version as scoring_version

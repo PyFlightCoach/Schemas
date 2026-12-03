@@ -10,6 +10,7 @@ from schemas.fcj import ManResult, ScoreProperties
 from schemas.flightdata import LabelGroups, LegacyState, NewState
 from schemas.positioning import Heading
 from schemas.sinfo import ScheduleInfo
+from schemas.version import fold_versions
 
 from .base import CustomBaseModel as BaseModel
 
@@ -33,6 +34,13 @@ class MA(BaseModel):
     corrected: dict | None = None
     corrected_template: NewState | LegacyState | None = None
     scores: dict | None = None
+
+    @field_validator("history", mode="before")
+    @classmethod
+    def _fold_post_release_versions(cls, v):
+        """History is keyed by scoring version: a result stored under a post release
+        (``1.0.0.post1``) loads under its release (``1.0.0``)."""
+        return fold_versions(v) if isinstance(v, dict) else v
 
     @field_validator("schedule_direction", mode="before")
     @classmethod
