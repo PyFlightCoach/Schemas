@@ -1025,6 +1025,391 @@
      }
     ]
    ]
+  },
+  {
+   "name": "figure_a_break_resumes_with_receives_nothing",
+   "note": "A correction between figures 1 and 2 zeroes nothing, but the line before figure 2 is not judged with it. Figure 3 receives from figure 2 as usual.",
+   "figures": [
+    {
+     "schedule": "imac_known",
+     "id": 1,
+     "scores": [
+      {
+       "difficulty": 3,
+       "truncate": false,
+       "intra": 1.4,
+       "inter": 0.0,
+       "positioning": 0.0,
+       "total": 8.6,
+       "intra_own": 1.0,
+       "handover": 0.4
+      }
+     ]
+    },
+    {
+     "schedule": "imac_known",
+     "id": 2,
+     "scores": [
+      {
+       "difficulty": 3,
+       "truncate": false,
+       "intra": 0.8,
+       "inter": 0.0,
+       "positioning": 0.0,
+       "total": 9.2,
+       "intra_own": 0.5,
+       "handover": 0.3
+      }
+     ]
+    },
+    {
+     "schedule": "imac_known",
+     "id": 3,
+     "scores": [
+      {
+       "difficulty": 3,
+       "truncate": false,
+       "intra": 1.15,
+       "inter": 0.0,
+       "positioning": 0.0,
+       "total": 8.85,
+       "intra_own": 0.25,
+       "handover": 0.9
+      }
+     ]
+    }
+   ],
+   "breaks": [
+    {
+     "after": 1,
+     "resume": 2,
+     "kind": "correction",
+     "cause": "pilot"
+    }
+   ],
+   "expected": [
+    [
+     {
+      "difficulty": 3,
+      "truncate": false,
+      "intra": 1.0,
+      "total": 9.0
+     }
+    ],
+    [
+     {
+      "difficulty": 3,
+      "truncate": false,
+      "intra": 0.5,
+      "total": 9.5
+     }
+    ],
+    [
+     {
+      "difficulty": 3,
+      "truncate": false,
+      "intra": 0.55,
+      "total": 9.45
+     }
+    ]
+   ]
+  },
+  {
+   "name": "zero_figure_passes_nothing_on",
+   "note": "Figure 2 is zero (omitted): it is not rewritten and figure 3 receives 0.",
+   "figures": [
+    {
+     "schedule": "imac_known",
+     "id": 1,
+     "scores": [
+      {
+       "difficulty": 3,
+       "truncate": false,
+       "intra": 1.4,
+       "inter": 0.0,
+       "positioning": 0.0,
+       "total": 8.6,
+       "intra_own": 1.0,
+       "handover": 0.4
+      }
+     ]
+    },
+    {
+     "schedule": "imac_known",
+     "id": 2,
+     "scores": null,
+     "status": "zero",
+     "zero_reason": "omitted"
+    },
+    {
+     "schedule": "imac_known",
+     "id": 3,
+     "scores": [
+      {
+       "difficulty": 3,
+       "truncate": false,
+       "intra": 1.15,
+       "inter": 0.0,
+       "positioning": 0.0,
+       "total": 8.85,
+       "intra_own": 0.25,
+       "handover": 0.9
+      }
+     ]
+    },
+    {
+     "schedule": "imac_known",
+     "id": 4,
+     "scores": [
+      {
+       "difficulty": 3,
+       "truncate": false,
+       "intra": 0.6,
+       "inter": 0.0,
+       "positioning": 0.0,
+       "total": 9.4,
+       "intra_own": 0.5,
+       "handover": 0.1
+      }
+     ]
+    }
+   ],
+   "expected": [
+    [
+     {
+      "difficulty": 3,
+      "truncate": false,
+      "intra": 1.0,
+      "total": 9.0
+     }
+    ],
+    null,
+    [
+     {
+      "difficulty": 3,
+      "truncate": false,
+      "intra": 0.25,
+      "total": 9.75
+     }
+    ],
+    [
+     {
+      "difficulty": 3,
+      "truncate": false,
+      "intra": 1.4,
+      "total": 8.6
+     }
+    ]
+   ]
+  },
+  {
+   "name": "interruption_with_a_zero_figure",
+   "note": "Figure 2 is interrupted and zero; judging resumes with figure 3, which receives 0.",
+   "figures": [
+    {
+     "schedule": "imac_known",
+     "id": 1,
+     "scores": [
+      {
+       "difficulty": 3,
+       "truncate": false,
+       "intra": 1.4,
+       "inter": 0.0,
+       "positioning": 0.0,
+       "total": 8.6,
+       "intra_own": 1.0,
+       "handover": 0.4
+      }
+     ]
+    },
+    {
+     "schedule": "imac_known",
+     "id": 2,
+     "scores": null,
+     "status": "zero",
+     "zero_reason": "aborted"
+    },
+    {
+     "schedule": "imac_known",
+     "id": 3,
+     "scores": [
+      {
+       "difficulty": 3,
+       "truncate": false,
+       "intra": 1.15,
+       "inter": 0.0,
+       "positioning": 0.0,
+       "total": 8.85,
+       "intra_own": 0.25,
+       "handover": 0.9
+      }
+     ]
+    },
+    {
+     "schedule": "imac_known",
+     "id": 4,
+     "scores": [
+      {
+       "difficulty": 3,
+       "truncate": false,
+       "intra": 0.6,
+       "inter": 0.0,
+       "positioning": 0.0,
+       "total": 9.4,
+       "intra_own": 0.5,
+       "handover": 0.1
+      }
+     ]
+    }
+   ],
+   "breaks": [
+    {
+     "after": 1,
+     "resume": 3,
+     "kind": "interruption",
+     "cause": "safety"
+    }
+   ],
+   "expected": [
+    [
+     {
+      "difficulty": 3,
+      "truncate": false,
+      "intra": 1.0,
+      "total": 9.0
+     }
+    ],
+    null,
+    [
+     {
+      "difficulty": 3,
+      "truncate": false,
+      "intra": 0.25,
+      "total": 9.75
+     }
+    ],
+    [
+     {
+      "difficulty": 3,
+      "truncate": false,
+      "intra": 1.4,
+      "total": 8.6
+     }
+    ]
+   ]
+  },
+  {
+   "name": "landing_between_two_recordings",
+   "note": "The sequence continues after a landing: the first figure of the second flight receives 0.",
+   "figures": [
+    {
+     "schedule": "imac_known",
+     "id": 1,
+     "scores": [
+      {
+       "difficulty": 3,
+       "truncate": false,
+       "intra": 1.4,
+       "inter": 0.0,
+       "positioning": 0.0,
+       "total": 8.6,
+       "intra_own": 1.0,
+       "handover": 0.4
+      }
+     ]
+    },
+    {
+     "schedule": "imac_known",
+     "id": 2,
+     "scores": [
+      {
+       "difficulty": 3,
+       "truncate": false,
+       "intra": 1.1,
+       "inter": 0.0,
+       "positioning": 0.0,
+       "total": 8.9,
+       "intra_own": 0.5,
+       "handover": 0.6
+      }
+     ]
+    },
+    {
+     "schedule": "imac_known",
+     "id": 3,
+     "scores": [
+      {
+       "difficulty": 3,
+       "truncate": false,
+       "intra": 1.15,
+       "inter": 0.0,
+       "positioning": 0.0,
+       "total": 8.85,
+       "intra_own": 0.25,
+       "handover": 0.9
+      }
+     ]
+    },
+    {
+     "schedule": "imac_known",
+     "id": 4,
+     "scores": [
+      {
+       "difficulty": 3,
+       "truncate": false,
+       "intra": 0.6,
+       "inter": 0.0,
+       "positioning": 0.0,
+       "total": 9.4,
+       "intra_own": 0.5,
+       "handover": 0.1
+      }
+     ]
+    }
+   ],
+   "breaks": [
+    {
+     "after": 2,
+     "resume": 3,
+     "kind": "landing",
+     "cause": "weather",
+     "part": 1
+    }
+   ],
+   "expected": [
+    [
+     {
+      "difficulty": 3,
+      "truncate": false,
+      "intra": 1.0,
+      "total": 9.0
+     }
+    ],
+    [
+     {
+      "difficulty": 3,
+      "truncate": false,
+      "intra": 0.9,
+      "total": 9.1
+     }
+    ],
+    [
+     {
+      "difficulty": 3,
+      "truncate": false,
+      "intra": 0.25,
+      "total": 9.75
+     }
+    ],
+    [
+     {
+      "difficulty": 3,
+      "truncate": false,
+      "intra": 1.4,
+      "total": 8.6
+     }
+    ]
+   ]
   }
  ]
 }
