@@ -37,6 +37,8 @@ class SequenceBreak(BaseModel):
     """The rule set's free break (IAC optional break, CIVA first weather break)."""
     penalty: float = Field(default=0.0, ge=0)
     """Points off the sequence total, resolved from the rule set's tariff when recorded."""
+    disqualifies: bool = False
+    """The break disqualifies the sequence: its total is 0 (CIVA glider)."""
 
     @model_validator(mode="after")
     def _check_order(self):

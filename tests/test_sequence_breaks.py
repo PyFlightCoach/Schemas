@@ -87,6 +87,9 @@ def test_penalties_add_up():
     ajson = AJson(isComp=True, mans=[], breaks=[make_break(1, 2, 100), make_break(3, 5, 50)])
 
     assert ajson.penalties() == 150.0
+    assert not ajson.disqualified and not ajson.incomplete
+    assert AJson(isComp=True, mans=[make_ma(1, status="pending")]).incomplete
+    assert AJson(isComp=True, mans=[], breaks=[make_break(1, 2, disqualifies=True)]).disqualified
     assert AJson(isComp=True, mans=[]).penalties() == 0.0
 
 

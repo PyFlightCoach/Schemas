@@ -170,6 +170,15 @@ class AJson(BaseModel):
         """The points the sequence's breaks take off its total."""
         return penalty_total(self.breaks)
 
+    @property
+    def disqualified(self) -> bool:
+        return any(b.disqualifies for b in self.breaks)
+
+    @property
+    def incomplete(self) -> bool:
+        """True while a figure is still to be flown in a continuation flight."""
+        return any(m.status == "pending" for m in self.mans)
+
     def check_version(self, version: str):
         version = version.removeprefix("v")
         return all(
