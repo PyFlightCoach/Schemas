@@ -129,6 +129,18 @@ def test_zero_reason_needs_a_zero_figure():
         make_ma(1, zero_reason="omitted")
 
 
+@pytest.mark.parametrize("cause", ["weather", "traffic", "equipment", "director"])
+def test_former_safety_causes_read_as_safety(cause):
+    assert make_break(1, 2, cause=cause).cause == "safety"
+
+
+def test_a_break_is_by_the_pilot_or_for_safety():
+    assert make_break(1, 2, cause="safety").cause == "safety"
+    with pytest.raises(ValidationError):
+        make_break(1, 2, cause="other")
+
+
+
 def test_restart_positions():
     assert restart_positions(5, []) == {}
     assert restart_positions(5, [make_break(2, 3)]) == {2: "last", 3: "first"}

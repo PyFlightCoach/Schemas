@@ -13,13 +13,18 @@ from collections.abc import Iterable
 from datetime import datetime
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from .base import CustomBaseModel as BaseModel
 from .maninfo import SequencePosition, sequence_position
 
 type BreakKind = Literal["interruption", "insertion", "correction", "landing", "reflight"]
-type BreakCause = Literal["pilot", "safety", "weather", "traffic", "equipment", "director"]
+type BreakCause = Literal["pilot", "safety"]
+"""``pilot``: the pilot's own flying, which may carry a penalty. ``safety``: any reason outside it
+(weather, traffic, equipment, the director's request), which never does."""
+
+_FORMER_SAFETY_CAUSES = frozenset({"weather", "traffic", "equipment", "director"})
+"""Causes that were told apart in sequences stored before 2026-12-05: all of them safety."""
 
 
 class SequenceBreak(BaseModel):
@@ -40,6 +45,11 @@ class SequenceBreak(BaseModel):
     """Points off the sequence total, resolved from the rule set's tariff when recorded."""
     disqualifies: bool = False
     """The break disqualifies the sequence: its total is 0 (CIVA glider)."""
+
+    @field_validator("cause", mode="before")
+    @classmethod
+    def _one_safety_cause(cls, value):
+        return "safety" if value in _FORMER_SAFETY_CAUSES else value
 
     @model_validator(mode="after")
     def _check_order(self):
