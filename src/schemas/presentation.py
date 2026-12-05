@@ -13,7 +13,7 @@ and score property:
 The analysis has already multiplied each figure's box deduction by the rule set's scale
 (`Box.sequence_score.scale`), because stored and uploaded analyses carry no definitions, so
 this function needs only the rows. The score is continuous: it is not rounded to the rules'
-fixed steps, on truncated rows either. A figure that is missing, failed or has no
+fixed steps, on truncated rows either. A figure that is missing, failed, not ``flown`` or has no
 `presentation` adds nothing, because it already scores 0. If no figure of a sequence has a
 `presentation` the sequence has no score, which covers every version written before this
 existed and all of F3A.
@@ -98,7 +98,7 @@ def presentation_scores(
             continue
         deductions: dict[tuple[int, bool], tuple[ScoreProperties, dict[int, float]]] = {}
         for ma in sequence:
-            if not ma.history or version not in ma.history:
+            if ma.status != "flown" or not ma.history or version not in ma.history:
                 continue
             for result in ma.history[version].results:
                 if result.score.presentation is None:
