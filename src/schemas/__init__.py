@@ -24,6 +24,7 @@ from .aresti import spin as spin
 from .aresti import stallturn as stallturn
 from .breaks import BreakCause as BreakCause
 from .breaks import BreakKind as BreakKind
+from .breaks import BreakRules as BreakRules
 from .breaks import SequenceBreak as SequenceBreak
 from .breaks import SequencePart as SequencePart
 from .breaks import penalty_total as penalty_total

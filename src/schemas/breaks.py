@@ -57,6 +57,40 @@ class SequencePart(BaseModel):
     """File name of the log."""
 
 
+class BreakRules(BaseModel):
+    """What a rule set says about breaks, from the ``[breaks]`` table of its ``builder.toml``
+    (Tuning). Every field is given there, so that nothing is left to a default.
+
+    The uploader proposes the cause and penalty of a break from these, and the contest director
+    can change them. A penalty is for a break caused by the pilot's own flying: causes in
+    ``excused_causes`` carry none.
+    """
+
+    allowed: bool
+    """False: the rules have no break procedure. The break is still recorded."""
+    disqualifies: bool
+    """A break caused by the pilot disqualifies the sequence (total 0)."""
+    interrupted_figure: Literal["zero_and_refly", "rescore", "zero"]
+    """``zero_and_refly``: scores 0 and is flown again unjudged. ``rescore``: judging may resume
+    with it. ``zero``: scores 0 and judging resumes with the next figure."""
+    resume_before: int = Field(ge=0)
+    """How many figures before the interrupted one judging may resume with."""
+    resume_after: int = Field(ge=0)
+    """How many figures after the interrupted one judging may resume with."""
+    restart_as_sequence_start: bool
+    """The figure after a break is judged as the first of a sequence, and the one before it as
+    the last."""
+    excused_causes: list[BreakCause]
+    free_breaks: int = Field(ge=0)
+    """Interruptions with a cause in ``free_causes`` that carry no penalty."""
+    free_causes: list[BreakCause]
+    time_limit: float | None = None
+    """Flying time for the sequence, minutes."""
+    penalties: dict[BreakKind, dict[str, float]]
+    """Points off the sequence total by break kind and class (lower case, ``default`` for any
+    class). A kind that is not listed has no penalty."""
+
+
 def penalty_total(breaks: Iterable[SequenceBreak]) -> float:
     """The points the breaks of a sequence take off its total:
     ``score = sum(k * figure) + presentation * presentation_k - penalty``."""
