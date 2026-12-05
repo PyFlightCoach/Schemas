@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from schemas import MA, ScheduleInfo, fcj
+from schemas.breaks import SequenceBreak
 from schemas.fcj import ManResult, Score, ScoreProperties, ScoreValues
 from schemas.flightdata import NewState
 from schemas.handover import apply_line_handover, figure_score, truncate_half
@@ -36,6 +37,7 @@ def make_ma(figure: dict, version: str = VERSION) -> MA:
         schedule=ScheduleInfo(category=category, name=name),
         flown=NewState.model_validate({"t": [0.0]}),
         history=history,
+        **{k: figure[k] for k in ("status", "zero_reason") if k in figure},
     )
 
 
@@ -49,8 +51,9 @@ def rows(ma: MA, version: str = VERSION):
 @pytest.mark.parametrize("case", CASES, ids=[c["name"] for c in CASES])
 def test_shared_cases(case):
     mans = [make_ma(f) for f in case["figures"]]
+    breaks = [SequenceBreak(**b) for b in case.get("breaks", [])]
 
-    out = apply_line_handover(mans, VERSION)
+    out = apply_line_handover(mans, VERSION, breaks)
 
     assert len(out) == len(mans)
     for ma, expected, figure in zip(out, case["expected"], case["figures"]):

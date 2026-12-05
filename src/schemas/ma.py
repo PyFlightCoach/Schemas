@@ -4,7 +4,7 @@ from typing import Literal
 
 import pandas as pd
 from packaging.version import Version
-from pydantic import field_validator
+from pydantic import Field, field_validator, model_validator
 
 from schemas.fcj import ManResult, ScoreProperties
 from schemas.flightdata import LabelGroups, LegacyState, NewState
@@ -15,6 +15,8 @@ from schemas.version import fold_versions
 from .base import CustomBaseModel as BaseModel
 
 type FAVersion = Literal["All", "Latest"] | str
+type FigureStatus = Literal["flown", "zero", "pending"]
+type ZeroReason = Literal["aborted", "omitted", "not_continued"]
 
 
 class MA(BaseModel):
@@ -34,6 +36,20 @@ class MA(BaseModel):
     corrected: dict | None = None
     corrected_template: NewState | LegacyState | None = None
     scores: dict | None = None
+
+    status: FigureStatus = "flown"
+    """``flown``: judged from its own samples. ``zero``: aborted, omitted or never flown, it
+    scores 0 and is not analysed (``flown`` may keep the abandoned attempt, for viewing only).
+    ``pending``: to be flown in a continuation flight, it has no score yet."""
+    zero_reason: ZeroReason | None = None
+    part: int = Field(default=0, ge=0)
+    """Index into ``AJson.parts`` of the recording this figure's samples come from."""
+
+    @model_validator(mode="after")
+    def _check_zero_reason(self):
+        if self.zero_reason is not None and self.status != "zero":
+            raise ValueError(f"zero_reason given for a {self.status} figure")
+        return self
 
     @field_validator("history", mode="before")
     @classmethod
@@ -102,6 +118,9 @@ class MA(BaseModel):
             history=self.history,
             option=self.option,
             mdef=mdef,
+            status=self.status,
+            zero_reason=self.zero_reason,
+            part=self.part,
         )
 
     def k_factored_score(
