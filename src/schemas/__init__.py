@@ -28,6 +28,7 @@ from .breaks import BreakRules as BreakRules
 from .breaks import SequenceBreak as SequenceBreak
 from .breaks import SequencePart as SequencePart
 from .breaks import penalty_total as penalty_total
+from .breaks import restart_positions as restart_positions
 from .fcj import FCJ as FCJ
 from .fcj import El as El
 from .fcj import ManResult as ManResult

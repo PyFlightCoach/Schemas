@@ -16,6 +16,7 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from .base import CustomBaseModel as BaseModel
+from .maninfo import SequencePosition, sequence_position
 
 type BreakKind = Literal["interruption", "insertion", "correction", "landing", "reflight"]
 type BreakCause = Literal["pilot", "safety", "weather", "traffic", "equipment", "director"]
@@ -91,6 +92,32 @@ class BreakRules(BaseModel):
     penalties: dict[BreakKind, dict[str, float]]
     """Points off the sequence total by break kind and class (lower case, ``default`` for any
     class). A kind that is not listed has no penalty."""
+
+
+RESTARTING_KINDS: tuple[BreakKind, ...] = ("interruption", "landing", "reflight")
+"""The breaks after which judging starts again. A correction or an inserted figure does not."""
+
+
+def restart_positions(
+    count: int, breaks: Iterable[SequenceBreak]
+) -> dict[int, SequencePosition | None]:
+    """Where each figure (by number, 1 to ``count``) sits in the sequence as flown, for a rule set
+    that judges the figure after a break as the first of a sequence and the one before it as the
+    last (``BreakRules.restart_as_sequence_start``). Only figures that differ from their place in
+    the schedule are returned."""
+    restarting = [b for b in breaks if b.kind in RESTARTING_KINDS]
+    resumed = {b.resume for b in restarting}
+    ended = {b.after for b in restarting}
+    out: dict[int, SequencePosition | None] = {}
+    for number in range(1, count + 1):
+        first = number == 1 or number in resumed
+        last = number == count or number in ended
+        flown: SequencePosition | None = (
+            "only" if first and last else "first" if first else "last" if last else None
+        )
+        if flown != sequence_position(number - 1, count):
+            out[number] = flown
+    return out
 
 
 def penalty_total(breaks: Iterable[SequenceBreak]) -> float:

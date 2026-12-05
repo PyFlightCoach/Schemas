@@ -8,6 +8,7 @@ from schemas import MA, AJson, ScheduleInfo, SequenceBreak, SequencePart
 from schemas.fcj import ManResult, Score, ScoreProperties, ScoreValues
 from schemas.flightdata import NewState
 from schemas.handover import apply_line_handover
+from schemas.breaks import restart_positions
 
 VERSION = "1.0.0"
 
@@ -126,3 +127,12 @@ def test_bad_breaks_are_refused(kwargs):
 def test_zero_reason_needs_a_zero_figure():
     with pytest.raises(ValidationError):
         make_ma(1, zero_reason="omitted")
+
+
+def test_restart_positions():
+    assert restart_positions(5, []) == {}
+    assert restart_positions(5, [make_break(2, 3)]) == {2: "last", 3: "first"}
+    assert restart_positions(5, [make_break(0, 1)]) == {}
+    assert restart_positions(5, [make_break(1, 3, kind="landing")]) == {1: "only", 3: "first"}
+    assert restart_positions(5, [make_break(2, 3, kind="correction")]) == {}
+    assert restart_positions(5, [make_break(4, 6)]) == {4: "last"}
