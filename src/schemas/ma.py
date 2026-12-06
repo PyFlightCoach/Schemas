@@ -36,6 +36,10 @@ class MA(BaseModel):
     corrected: dict | None = None
     corrected_template: NewState | LegacyState | None = None
     scores: dict | None = None
+    turbulence: dict | None = None
+    """The analysis server's gust structure sums for this figure (FlightData
+    ``TurbulenceSums.to_dict``). The flight's turbulence is worked out from the sum of its
+    figures' sums, so they are kept with the figure."""
 
     status: FigureStatus = "flown"
     """``flown``: judged from its own samples. ``zero``: aborted, omitted or never flown, it
@@ -118,6 +122,7 @@ class MA(BaseModel):
             history=self.history,
             option=self.option,
             mdef=mdef,
+            turbulence=self.turbulence,
             status=self.status,
             zero_reason=self.zero_reason,
             part=self.part,
