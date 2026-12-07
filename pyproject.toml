@@ -1,6 +1,6 @@
 [project]
 name = "PFCSchemas"
-version = "1.0.2"
+version = "1.0.3"
 description = "Pydantic schemas for the pyflightcoach libraries"
 readme = "README.md"
 authors = [{ name = "Thomas David", email = "thomasdavid0@gmail.com" }]
