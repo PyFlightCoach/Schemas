@@ -127,6 +127,9 @@ class Figure(BaseModel):
     heights: list[HeightPair] | None = None
     # What ``heights`` were derived from; None: unknown, and the stored pairs are not used.
     heights_source: HeightsSource | None = None
+    # What this figure is called among the figures of an Option, e.g. "pulled" or "pushed";
+    # None outside an Option, or when unnamed. It does not change the figure that is built.
+    option_name: str | None = None
 
     @model_validator(mode="after")
     def _centre_pair_count(self) -> "Figure":

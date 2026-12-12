@@ -66,3 +66,11 @@ def test_heights_source_default_none_and_round_trip():
     back = parse_figure(data)
     assert back.heights_source == source
     assert fig.at_position(None).heights_source == source
+
+
+def test_option_names_round_trip_and_are_left_out_when_unset():
+    named = _figure().model_copy(update={"option_name": "pulled"})
+    payload = {"figures": [named.model_dump(mode="json"), _figure().model_dump(mode="json")]}
+    assert "option_name" not in payload["figures"][1]
+    parsed = parse_figure(payload)
+    assert [f.option_name for f in parsed.figures] == ["pulled", None]
